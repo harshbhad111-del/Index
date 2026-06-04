@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Open When You Are Sad On Me 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Dancing+Script:wght@600;700&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;min-height:100%;overflow-x:hidden;}
+
+body{
+  background:radial-gradient(ellipse at 30% 20%, #1a0a2e 0%, #0d0618 45%, #060310 100%);
+  font-family:'Cormorant Garamond',serif;
+  color:#fff;
+  cursor:default;
+}
+
+/* ── Canvas layer ── */
+#petals-canvas{position:fixed;inset:0;pointer-events:none;z-index:0;}
+
+/* ── Envelope intro ── */
+#envelope-screen{
+  position:fixed;inset:0;z-index:100;
+  background:radial-gradient(ellipse at 50% 40%, #200a38 0%, #0d0618 60%, #060310 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+  transition:opacity .8s ease;
+}
+#envelope-screen.gone{opacity:0;pointer-events:none;}
+
+.env-label{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(1.1rem,3.5vw,1.7rem);
+  color:rgba(255,179,198,.65);
+  letter-spacing:.1em;
+  animation:fadeD .9s both;
+}
+.envelope{
+  font-size:clamp(7rem,22vw,11rem);
+  cursor:pointer;
+  filter:drop-shadow(0 0 40px rgba(255,100,150,.35));
+  animation:envFloat 3s ease-in-out infinite, fadeD .9s .3s both;
+  transition:transform .2s;
+  user-select:none;
+}
+.envelope:hover{transform:scale(1.08) rotate(-3deg);}
+.env-hint{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:clamp(1rem,2.5vw,1.25rem);
+  color:rgba(255,179,198,.45);
+  animation:fadeD .9s .6s both;
+}
+@keyframes envFloat{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-14px) rotate(2deg);}}
+@keyframes fadeD{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeU{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── Main content ── */
+#main{
+  position:relative;z-index:10;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  padding:60px 20px 100px;
+  gap:52px;
+  opacity:0;
+  transition:opacity .9s ease;
+}
+#main.visible{opacity:1;}
+
+/* ── Top heading ── */
+.top-tag{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(1rem,3vw,1.4rem);
+  color:rgba(255,179,198,.55);
+  letter-spacing:.14em;
+  text-align:center;
+  animation:fadeD 1s .2s both;
+}
+.main-heading{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.2rem,8vw,5rem);
+  font-weight:700;
+  text-align:center;
+  line-height:1.15;
+  background:linear-gradient(135deg,#fff 0%,#ffb3c6 35%,#ff4d7d 65%,#f7c948 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 28px rgba(255,77,125,.35));
+  animation:fadeD 1s .4s both;
+}
+.sub-head{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:clamp(1rem,2.8vw,1.3rem);
+  color:rgba(255,200,215,.55);
+  text-align:center;
+  animation:fadeD 1s .6s both;
+}
+
+/* ── Card ── */
+.card{
+  max-width:680px;width:100%;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,179,198,.15);
+  backdrop-filter:blur(18px);
+  border-radius:28px;
+  padding:46px 52px;
+  position:relative;
+  overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:250px;height:250px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,77,125,.12),transparent 70%);
+}
+.card::after{
+  content:'';position:absolute;bottom:-50px;left:-50px;
+  width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,rgba(247,201,72,.07),transparent 70%);
+}
+.quote-sym{
+  font-family:'Playfair Display',serif;
+  font-size:4.5rem;line-height:.5;
+  color:var(--rose,#ff4d7d);opacity:.35;
+  display:block;margin-bottom:10px;
+}
+.card-text{
+  font-size:clamp(1.05rem,2.3vw,1.2rem);
+  line-height:2;font-weight:300;
+  color:rgba(255,255,255,.88);
+  position:relative;z-index:1;
+}
+.card-text p{margin-bottom:1.15em;}
+.card-text p:last-child{margin-bottom:0;}
+.card-text strong{color:#ffb3c6;font-weight:600;}
+.card-text em{color:#f7c948;font-style:italic;}
+
+/* ── Promise cards row ── */
+.promises{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:18px;
+  max-width:680px;width:100%;
+}
+.promise-card{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,179,198,.12);
+  border-radius:20px;
+  padding:26px 20px;
+  text-align:center;
+  cursor:pointer;
+  transition:transform .25s, box-shadow .25s, background .25s;
+  position:relative;overflow:hidden;
+}
+.promise-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 0%,rgba(255,77,125,.14),transparent 70%);
+  opacity:0;transition:opacity .3s;
+}
+.promise-card:hover{transform:translateY(-5px);box-shadow:0 14px 36px rgba(255,77,125,.2);}
+.promise-card:hover::before{opacity:1;}
+.promise-card:hover .p-icon{transform:scale(1.25) rotate(-5deg);}
+.p-icon{font-size:2.2rem;display:block;margin-bottom:12px;transition:transform .3s;}
+.p-title{
+  font-family:'Dancing Script',cursive;
+  font-size:1.1rem;color:#ffb3c6;
+  display:block;margin-bottom:6px;
+}
+.p-desc{
+  font-family:'Cormorant Garamond',serif;
+  font-size:.92rem;color:rgba(255,255,255,.55);
+  font-style:italic;line-height:1.5;
+}
+
+/* ── Tap to reveal section ── */
+.reveal-section{
+  max-width:680px;width:100%;
+  text-align:center;
+}
+.reveal-heading{
+  font-family:'Dancing Script',cursive;
+  font-size:1.4rem;color:rgba(255,179,198,.6);
+  margin-bottom:22px;
+}
+.reveal-btn{
+  width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(circle,#ff4d7d,#c2355e);
+  border:none;cursor:pointer;
+  font-size:2.8rem;display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 0 rgba(255,77,125,.5);
+  animation:heartbeat 1.8s ease-in-out infinite;
+  transition:transform .2s;
+}
+.reveal-btn:hover{transform:scale(1.08);}
+@keyframes heartbeat{
+  0%{box-shadow:0 0 0 0 rgba(255,77,125,.55);}
+  40%{box-shadow:0 0 0 22px rgba(255,77,125,.0);}
+  100%{box-shadow:0 0 0 0 rgba(255,77,125,.0);}
+}
+.secret-msg{
+  margin-top:28px;
+  font-family:'Playfair Display',serif;
+  font-style:italic;
+  font-size:clamp(1.3rem,4vw,2rem);
+  color:#f7c948;
+  text-shadow:0 0 28px rgba(247,201,72,.5);
+  min-height:60px;
+  line-height:1.4;
+  opacity:0;transition:opacity .6s ease;
+}
+.secret-msg.show{opacity:1;}
+
+/* ── Bottom sign ── */
+.sign-wrap{text-align:center;}
+.sign-line{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(1.4rem,4vw,2rem);
+  color:rgba(255,179,198,.7);
+}
+.sign-name{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(1.8rem,5vw,2.6rem);
+  color:#ff4d7d;
+  text-shadow:0 0 28px rgba(255,77,125,.45);
+  display:block;margin-top:6px;
+}
+.heart-row{font-size:1.6rem;margin-top:12px;letter-spacing:.2em;}
+
+/* ── Divider ── */
+.divider{
+  width:100px;height:1px;
+  background:linear-gradient(90deg,transparent,#ff4d7d,transparent);
+}
+
+@media(max-width:520px){
+  .card{padding:28px 22px;}
+  .promises{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<canvas id="petals-canvas"></canvas>
+
+<!-- ── Envelope screen ── -->
+<div id="envelope-screen">
+  <p class="env-label">💌 &nbsp; A letter written just for you &nbsp; 💌</p>
+  <div class="envelope" id="env-icon" onclick="openEnvelope()">💌</div>
+  <p class="env-hint">tap the envelope to open…</p>
+</div>
+
+<!-- ── Main content ── -->
+<div id="main">
+
+  <div style="text-align:center;">
+    <p class="top-tag">💕 For you, Kau — whenever you need it</p>
+    <h1 class="main-heading">Hey… I'm Sorry 🥺</h1>
+    <p class="sub-head">I may not always say it right, but I mean it with everything I have.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Main letter -->
+  <article class="card" style="animation:fadeU 1s .2s both;">
+    <span class="quote-sym">"</span>
+    <div class="card-text">
+      <p>
+        My dearest <strong>Kaveri</strong> 💕 — if you're reading this, it means your heart is a little heavy right now, and that breaks mine too. 🥺
+      </p>
+      <p>
+        I know I can be <strong>difficult, stubborn, and imperfect</strong>. I know there are moments I say the wrong thing or go quiet when I should speak up. And I know that sometimes, without meaning to, I hurt the person I love most in this whole world. 😔
+      </p>
+      <p>
+        But please know — <em>every single time</em> — it was never because I stopped caring. <strong>I never stop caring.</strong> Not even for a second. You are the most precious person in my small, beautiful life, and making you sad is the one thing that haunts me. 🌙
+      </p>
+      <p>
+        I am not perfect, Kau. I am still <strong>learning how to be the person you deserve</strong>. Some days I get it right, and some days I fall short — but I promise you, every stumble, every mistake, every awkward silence… is me trying, getting lost, and finding my way back to <em>you</em>. 💫
+      </p>
+      <p>
+        You are <strong>my home</strong>. 🏡 And home is where I always want to come back to. Please don't give up on me. 🙏
+      </p>
+      <p>
+        When you're ready — and only when <em>you're</em> ready — I will be right here. Arms open. Heart open. Ready to make it right. <strong>Always.</strong> 💖
+      </p>
+    </div>
+  </article>
+
+  <div class="divider"></div>
+
+  <!-- Promises -->
+  <div style="text-align:center;animation:fadeU 1s .4s both;">
+    <p style="font-family:'Dancing Script',cursive;font-size:1.3rem;color:rgba(255,179,198,.6);margin-bottom:22px;">
+      🌸 Things I promise you, every single day 🌸
+    </p>
+  </div>
+
+  <div class="promises" style="animation:fadeU 1s .5s both;">
+    <div class="promise-card">
+      <span class="p-icon">🤝</span>
+      <span class="p-title">I will try</span>
+      <p class="p-desc">Every day, I will try harder to be better for you.</p>
+    </div>
+    <div class="promise-card">
+      <span class="p-icon">👂</span>
+      <span class="p-title">I will listen</span>
+      <p class="p-desc">Your feelings matter more than being right.</p>
+    </div>
+    <div class="promise-card">
+      <span class="p-icon">🌅</span>
+      <span class="p-title">I will show up</span>
+      <p class="p-desc">On the hard days, the quiet days, all the days.</p>
+    </div>
+    <div class="promise-card">
+      <span class="p-icon">💞</span>
+      <span class="p-title">I will choose you</span>
+      <p class="p-desc">Again and again, in every version of every life.</p>
+    </div>
+    <div class="promise-card">
+      <span class="p-icon">😄</span>
+      <span class="p-title">I will make you smile</span>
+      <p class="p-desc">Because your smile is my favourite thing in the world.</p>
+    </div>
+    <div class="promise-card">
+      <span class="p-icon">🌸</span>
+      <span class="p-title">I will love you</span>
+      <p class="p-desc">Imperfectly, fully, and completely. Always.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Secret messages -->
+  <div class="reveal-section" style="animation:fadeU 1s .6s both;">
+    <p class="reveal-heading">💭 Tap when you need a little reminder…</p>
+    <button class="reveal-btn" onclick="showSecret()">💗</button>
+    <p class="secret-msg" id="secret-msg"></p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Sign off -->
+  <div class="sign-wrap" style="animation:fadeU 1s .8s both;">
+    <p class="sign-line">Yours, now and always —</p>
+    <span class="sign-name">Harshal 🌹</span>
+    <p class="heart-row">💖 💕 🌸 💝 🌷 💗 ✨</p>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+/* ── Falling petals & sparkles ── */
+(function(){
+  const cv = document.getElementById('petals-canvas');
+  const ctx = cv.getContext('2d');
+  let W, H, particles = [];
+  function resize(){ W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+
+  const EMOJIS = ['🌸','🌸','💕','✨','🌷','💖','🌹','💫'];
+  class Petal {
+    constructor(){
+      this.reset(true);
+    }
+    reset(init){
+      this.x = Math.random() * W;
+      this.y = init ? Math.random() * H : -60;
+      this.emoji = EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+      this.size = Math.random() * 18 + 10;
+      this.speed = Math.random() * .8 + .3;
+      this.drift = (Math.random() - .5) * .6;
+      this.rot = Math.random() * 360;
+      this.rotSpeed = (Math.random() - .5) * 1.5;
+      this.opacity = Math.random() * .5 + .3;
+      this.wobble = Math.random() * Math.PI * 2;
+    }
+    update(){
+      this.y += this.speed;
+      this.x += this.drift + Math.sin(this.wobble) * .4;
+      this.wobble += .025;
+      this.rot += this.rotSpeed;
+      if(this.y > H + 60) this.reset(false);
+    }
+    draw(){
+      ctx.save();
+      ctx.globalAlpha = this.opacity;
+      ctx.font = `${this.size}px serif`;
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.rot * Math.PI / 180);
+      ctx.fillText(this.emoji, -this.size/2, this.size/2);
+      ctx.restore();
+    }
+  }
+
+  for(let i = 0; i < 28; i++) particles.push(new Petal());
+
+  function frame(){
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ── Open envelope ── */
+function openEnvelope(){
+  const icon = document.getElementById('env-icon');
+  icon.style.transition = 'transform .5s ease, font-size .5s ease';
+  icon.style.transform = 'scale(1.3) rotate(10deg)';
+  icon.textContent = '📬';
+  setTimeout(()=>{
+    const screen = document.getElementById('envelope-screen');
+    screen.classList.add('gone');
+    const main = document.getElementById('main');
+    main.style.display = 'flex';
+    setTimeout(()=> main.classList.add('visible'), 50);
+  }, 700);
+}
+
+/* ── Secret messages ── */
+const secrets = [
+  "You are not too much. You are exactly enough. 💕",
+  "Even when I'm quiet, I am still so in love with you. 🌙",
+  "Your happiness is my favourite goal in life. 🌸",
+  "I'm sorry. I mean it. Come back to me? 🥺",
+  "You deserve every flower, every gentle morning, every soft word. 🌷",
+  "Fighting with you is the hardest thing — because I love you so much. 💔",
+  "I chose you. I will always choose you. 🌹",
+  "You are home. You have always been home. 🏡",
+  "My world is quieter and colder when you're sad at me. ❄️💖",
+  "I am still learning, but you are worth every lesson. 📖💕",
+];
+let secretIdx = 0;
+
+function showSecret(){
+  const el = document.getElementById('secret-msg');
+  el.classList.remove('show');
+  setTimeout(()=>{
+    el.textContent = secrets[secretIdx % secrets.length];
+    secretIdx++;
+    el.classList.add('show');
+  }, 300);
+
+  // Mini heart burst on button
+  const btn = document.querySelector('.reveal-btn');
+  btn.style.transform = 'scale(.9)';
+  setTimeout(()=> btn.style.transform = '', 150);
+}
+</script>
+</body>
+</html>
